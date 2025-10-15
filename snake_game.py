@@ -2,151 +2,184 @@ import turtle
 import time
 import random
 
-
 delay = 0.1
 
-#set up the screen
+# Score 
+score = 0
+high_score = 0
 
+# Set up the screen
 wn = turtle.Screen()
 wn.title("Snake Game By Huzaima")
 wn.bgcolor("Black")
 wn.setup(width=800, height=800)
-wn.tracer(0) #Turns Off the screen updates
+wn.tracer(0)  # Turns Off the screen updates
 
 # Snake Head 
-
 head = turtle.Turtle()
 head.speed(0)
 head.shape("square")
 head.color("white")
 head.penup()
-head.goto(0,0)
+head.goto(0, 0)
 head.direction = "stop"
 
-
 # Snake Food 
-
 food = turtle.Turtle()
 food.speed(0)
 food.shape("circle")
 food.color("red")
 food.penup()
-food.goto(0,100)
+food.goto(0, 100)
 
-
-
+# Snake body segments list
 segments = []
 
+# Pen for score display 
+pen = turtle.Turtle()
+pen.speed(0)
+pen.shape("square")
+pen.color("white")
+pen.penup()
+pen.hideturtle()
+pen.goto(0, 260)
+pen.write("Score: 0 High Score: 0", align="center", font=("courier", 24, "normal"))
 
 # Functions 
 
+# Movement direction functions
 def go_up():
-    head.direction = "up"
-
+    if head.direction != "down":
+        head.direction = "up"
 
 def go_down():
-    head.direction = "down"
-
+    if head.direction != "up":
+        head.direction = "down"
 
 def go_left():
-    head.direction = "left"
-
+    if head.direction != "right":
+        head.direction = "left"
 
 def go_right():
-    head.direction = "right"
+    if head.direction != "left":
+        head.direction = "right"
 
-
-
-
-
-
-
+# Move function controls the movement of the snake's head
 def move():
     if head.direction == "up":
         y = head.ycor()
-        head.sety(y + 20) 
+        head.sety(y + 20)
 
     if head.direction == "down":
         y = head.ycor()
-        head.sety(y - 20) 
-
+        head.sety(y - 20)
 
     if head.direction == "left":
         x = head.xcor()
-        head.setx(x - 20) 
+        head.setx(x - 20)
 
     if head.direction == "right":
-        head.setx(head.xcor() + 20) 
-
+        x = head.xcor()
+        head.setx(x + 20)
 
 # Keyboard Bindings 
-
-
 wn.listen()
-wn.onkeypress(go_up, "w")
-wn.onkeypress(go_down, "s")
-wn.onkeypress(go_left, "a")
-wn.onkeypress(go_right, "d")
-
+wn.onkey(go_up, "w")
+wn.onkey(go_down, "s")
+wn.onkey(go_left, "a")
+wn.onkey(go_right, "d")
 
 # Main Game Loop
 while True:
     wn.update()
 
-
-    # check for a collision with the border
-    if head.xcor()>290 or head.xcor()<-290 or head.ycor()>290 or head.ycor<-290:
+    # Check for a collision with the border
+    if head.xcor() > 390 or head.xcor() < -390 or head.ycor() > 390 or head.ycor() < -390:
         time.sleep(1)
-        head.goto(0,0)
+        head.goto(0, 0)
         head.direction = "stop"
 
-
-        # hide the segments 
-
+        # Hide the segments (reset the snake body)
         for segment in segments:
             segment.goto(1000, 1000)
 
-
-        # clear the segments list 
+        # Clear the segments list
         segments.clear()
- 
 
+        # Reset the score
+        score = 0
+
+        # Update the score display
+        pen.clear()
+        pen.write("Score: {} High Score: {}".format(score, high_score),
+                  align="center", font=("courier", 24, "normal"))
 
     # Check for a collision with the food
     if head.distance(food) < 20:
         # Move the food to a random spot 
-        x = random.randint(-290,290)
-        y = random.randint(-290,290)
-        food.goto(x,y)
+        x = random.randint(-290, 290)
+        y = random.randint(-290, 290)
+        food.goto(x, y)
 
-        # Add A segment 
+        # Add A new segment to the snake
+        new_segment = turtle.Turtle()
+        new_segment.speed(0)
+        new_segment.shape("square")
+        new_segment.color("grey")
+        new_segment.penup()
+        segments.append(new_segment)
 
-    new_segment = turtle.Turtle()
-    new_segment.speed(0)
-    new_segment.shape("square")
-    new_segment.color("yellow")
-    new_segment.penup()
-    segments.append(new_segment)   
+        # Increase The Score 
+        score += 5
 
+        # Update high score if needed
+        if score > high_score:
+            high_score = score
 
-# move the end segment first in reverse order 
+        # Update the score display
+        pen.clear()
+        pen.write("Score: {} High Score: {}".format(score, high_score),
+                  align="center", font=("courier", 24, "normal"))
 
-for index in range(len(segments)-1, 0, -1):
-    x = segments[index-1].xcor()
-    y = segments[index-1].ycor()
-    segments[index].goto(x,y)
+    # Move the end segments first in reverse order 
+    for index in range(len(segments) - 1, 0, -1):
+        x = segments[index - 1].xcor()
+        y = segments[index - 1].ycor()
+        segments[index].goto(x, y)
 
+    # Move segment 0 to where the head is 
+    if len(segments) > 0:
+        x = head.xcor()
+        y = head.ycor()
+        segments[0].goto(x, y)
 
-# move segments 0 to where the head is 
-
-if len(segments) > 0:
-    x = head.xcor()
-    y = head.ycor()
-    segments[0].goto(x,y)
-
-
+    # Move the snake forward
     move()
 
+    # Check for head collision with the body segments 
+    for segment in segments:
+        if segment.distance(head) < 20:
+            time.sleep(1)
+            head.goto(0, 0)
+            head.direction = "stop"
+
+            # Hide all segments
+            for segment in segments:
+                segment.goto(1000, 1000)
+
+            # Clear the list of segments
+            segments.clear()
+
+            # Reset the score 
+            score = 0
+
+            # Update the score display
+            pen.clear()
+            pen.write("Score: {} High Score: {}".format(score, high_score),
+                      align="center", font=("courier", 24, "normal"))
+
+    # Control the game speed
     time.sleep(delay)
 
+# Keep the window open
 wn.mainloop()
